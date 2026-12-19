@@ -20,11 +20,10 @@ jobs:
         with:
           python-version: ${{ inputs.python-version }}
       - run: uv build --wheel
-      - name: The tag is the version
+      - name: The wheel has the version of the tag
         run: |
-          version="$(uv version --short)"
-          test "${GITHUB_REF_NAME}" = "v${version}" \
-            || { echo "tag ${GITHUB_REF_NAME} != pyproject version ${version}"; exit 1; }
+          ls dist/*-"${GITHUB_REF_NAME#v}"-*.whl \
+            || { echo "no wheel in dist has the version of the tag ${GITHUB_REF_NAME}"; exit 1; }
       - run: cd dist && sha256sum *.whl > "$(ls *.whl).sha256" && cat *.sha256
       - run: gh release create "${GITHUB_REF_NAME}" dist/*.whl dist/*.sha256 --title "${GITHUB_REF_NAME}" --generate-notes
         env:
